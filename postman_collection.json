@@ -1,0 +1,356 @@
+{
+  "info": {
+    "name": "Rust Task Manager API (2FA + RBAC + Cache)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "End-to-end Postman collection for the Rust Axum Task Management API. Run requests in order from top to bottom."
+  },
+  "variable": [
+    { "key": "base_url", "value": "http://127.0.0.1:8080" },
+    { "key": "admin_challenge_id", "value": "" },
+    { "key": "admin_code", "value": "" },
+    { "key": "admin_token", "value": "" },
+    { "key": "task_1_id", "value": "" },
+    { "key": "task_2_id", "value": "" },
+    { "key": "task_3_id", "value": "" },
+    { "key": "task_4_id", "value": "" },
+    { "key": "task_5_id", "value": "" },
+    { "key": "bond_challenge_id", "value": "" },
+    { "key": "bond_code", "value": "" },
+    { "key": "bond_token", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "01. Health Check",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/health"
+      }
+    },
+    {
+      "name": "02. Seed Admin & James Bond",
+      "request": {
+        "method": "POST",
+        "url": "{{base_url}}/seed/users"
+      }
+    },
+    {
+      "name": "03. Admin Login (Get 2FA Challenge)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const data = pm.response.json();",
+              "pm.collectionVariables.set('admin_challenge_id', data.login_challenge_id);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"admin@example.com\",\n  \"password\": \"Admin123!\"\n}"
+        },
+        "url": "{{base_url}}/auth/login"
+      }
+    },
+    {
+      "name": "04. Get Admin Latest Dev Email 2FA Code",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const data = pm.response.json();",
+              "pm.collectionVariables.set('admin_code', data.verification_code);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/dev/email-logs/latest?email=admin@example.com"
+      }
+    },
+    {
+      "name": "05. Verify Admin 2FA (Get JWT)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const data = pm.response.json();",
+              "pm.collectionVariables.set('admin_token', data.access_token);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"login_challenge_id\": \"{{admin_challenge_id}}\",\n  \"code\": \"{{admin_code}}\"\n}"
+        },
+        "url": "{{base_url}}/auth/verify-2fa"
+      }
+    },
+    {
+      "name": "06a. Create Task 1 (Admin)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const data = pm.response.json();",
+              "pm.collectionVariables.set('task_1_id', data.id);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{admin_token}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Inspect HQ Perimeter\",\n  \"description\": \"Check all entry points\",\n  \"status\": \"todo\",\n  \"priority\": \"high\"\n}"
+        },
+        "url": "{{base_url}}/tasks"
+      }
+    },
+    {
+      "name": "06b. Create Task 2 (Admin)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const data = pm.response.json();",
+              "pm.collectionVariables.set('task_2_id', data.id);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{admin_token}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Review Mission Briefing\",\n  \"description\": \"Read intelligence dossier\",\n  \"status\": \"todo\",\n  \"priority\": \"medium\"\n}"
+        },
+        "url": "{{base_url}}/tasks"
+      }
+    },
+    {
+      "name": "06c. Create Task 3 (Admin)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const data = pm.response.json();",
+              "pm.collectionVariables.set('task_3_id', data.id);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{admin_token}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Update Field Equipment\",\n  \"description\": \"Calibrate comms gear\",\n  \"status\": \"todo\",\n  \"priority\": \"low\"\n}"
+        },
+        "url": "{{base_url}}/tasks"
+      }
+    },
+    {
+      "name": "06d. Create Task 4 (Admin)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const data = pm.response.json();",
+              "pm.collectionVariables.set('task_4_id', data.id);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{admin_token}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Audit Access Logs\",\n  \"description\": \"Internal security review\",\n  \"status\": \"todo\",\n  \"priority\": \"high\"\n}"
+        },
+        "url": "{{base_url}}/tasks"
+      }
+    },
+    {
+      "name": "06e. Create Task 5 (Admin)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const data = pm.response.json();",
+              "pm.collectionVariables.set('task_5_id', data.id);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{admin_token}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Prepare Quarterly Report\",\n  \"description\": \"Admin-only summary\",\n  \"status\": \"todo\",\n  \"priority\": \"medium\"\n}"
+        },
+        "url": "{{base_url}}/tasks"
+      }
+    },
+    {
+      "name": "07. Assign 3 Tasks to James Bond (Admin)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{admin_token}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"task_ids\": [\n    \"{{task_1_id}}\",\n    \"{{task_2_id}}\",\n    \"{{task_3_id}}\"\n  ],\n  \"assigned_to_email\": \"jamesbond@example.com\"\n}"
+        },
+        "url": "{{base_url}}/tasks/assign"
+      }
+    },
+    {
+      "name": "08. James Bond Login (Get 2FA Challenge)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const data = pm.response.json();",
+              "pm.collectionVariables.set('bond_challenge_id', data.login_challenge_id);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"jamesbond@example.com\",\n  \"password\": \"Bond007!\"\n}"
+        },
+        "url": "{{base_url}}/auth/login"
+      }
+    },
+    {
+      "name": "09. Get James Bond Latest Dev Email 2FA Code",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const data = pm.response.json();",
+              "pm.collectionVariables.set('bond_code', data.verification_code);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/dev/email-logs/latest?email=jamesbond@example.com"
+      }
+    },
+    {
+      "name": "10. Verify James Bond 2FA (Get JWT)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const data = pm.response.json();",
+              "pm.collectionVariables.set('bond_token', data.access_token);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"login_challenge_id\": \"{{bond_challenge_id}}\",\n  \"code\": \"{{bond_code}}\"\n}"
+        },
+        "url": "{{base_url}}/auth/verify-2fa"
+      }
+    },
+    {
+      "name": "11. James Bond Create Task (Expect 403 Forbidden)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{bond_token}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Unauthorized Task\",\n  \"description\": \"Should be rejected with 403\",\n  \"status\": \"todo\",\n  \"priority\": \"high\"\n}"
+        },
+        "url": "{{base_url}}/tasks"
+      }
+    },
+    {
+      "name": "12a. View My Tasks - 1st Call (Expect cache.hit = false)",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{bond_token}}" }
+        ],
+        "url": "{{base_url}}/tasks/view-my-tasks"
+      }
+    },
+    {
+      "name": "12b. View My Tasks - 2nd Call (Expect cache.hit = true)",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{bond_token}}" }
+        ],
+        "url": "{{base_url}}/tasks/view-my-tasks"
+      }
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+# IDE / Editor
+.idea/
+*.iml
+
+# Environment files
+.env
+.env.local
+
+# SQLite local databases
+*.db
+*.db-shm
+*.db-wal
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Android Kotlin cache
+frontend/android/.kotlin/
